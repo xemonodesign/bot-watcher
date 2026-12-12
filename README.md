@@ -184,6 +184,25 @@ Webhookは以下のようなJSONを返す必要があります：
 </script>
 ```
 
+### サーバー数の公開 (`/api/servers`)
+
+毎日の通知のために取っているサーバー数を、静的サイト（知性・はいロボ・かしこ研）が読めるように返します。
+
+- **URL**: `/api/servers`
+- **Method**: GET（`OPTIONS` はプリフライト用）
+- **返すもの**: bot の ID をキーにした JSON
+
+```json
+{ "864802145487814656": { "name": "…", "servers": 10000, "updated_at": "2026-12-13T00:00:00Z" } }
+```
+
+- **仕様**:
+  - `servers` は有効数字2桁に**切り下げた**数（10234 → 10000、5678 → 5600）。正確な数は外に出しません
+  - 起動時と毎日の通知（`NOTIFICATION_TIME`）のときに取った値を覚えておいて返すだけ。ページが開かれても Discord には聞きに行きません
+  - 取れなかった bot は前の値のまま。1度も取れていない bot は載りません（起動直後は `{}`）
+  - `Access-Control-Allow-Origin: *`、`Cache-Control: public, max-age=600`
+  - 外から読めるようにするには、トンネル（cloudflared の config）の公開パスに `/api/servers` を足す必要があります
+
 ### 2. アンケートフォーム受信 (`/api/survey`)
 
 静的サイト（chisei_web の `/thankyou`、xemono.life の `/minirobo/thankyou-*` と `/hibot/thankyou`）に置いた素HTMLの `<form>` から直接送られてくるアンケートを受け取り、Botが `CHANNEL_ID` へ転送します。Framerのフォーム機能やWebhookは経由しません。
