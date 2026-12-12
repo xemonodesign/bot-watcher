@@ -318,6 +318,7 @@ func checkAndNotifyServerCount() {
 		allStats = append(allStats, stats)
 	}
 
+	rememberServerCounts(allStats, time.Now()) // served by /api/servers
 	sendServerCountNotification(allStats)
 
 	// Clean up memory after processing
@@ -703,6 +704,7 @@ func sendServerCountNotification(allStats []BotStats) {
 
 func startHTTPServer() {
 	http.HandleFunc("/api/count", handleCount)
+	http.HandleFunc("/api/servers", handleServers)
 	http.HandleFunc("/api/survey", handleSurvey)
 	http.HandleFunc("/api/framer", handleFramerWebhook) // legacy: Framer-hosted form webhook
 	http.HandleFunc("/api/jicoo", handleJicooWebhook)
